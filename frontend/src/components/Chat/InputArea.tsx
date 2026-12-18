@@ -23,7 +23,7 @@ import type {
 } from '../../types';
 
 // While Deep Research is toggled on, poll connected sources for sync
-// progress so we can surface "Searching over N items — sync in progress"
+// progress so we can surface "Buscando en N items — sync in progress"
 // next to the toggle. Polling is gated on `enabled` so toggling DR off
 // stops the network chatter immediately.
 function useResearchCorpusSync(enabled: boolean): {
@@ -571,7 +571,7 @@ export function InputArea() {
             title={deepResearch ? 'Deep Research: on' : 'Deep Research: off'}
           >
             <Search size={12} />
-            Deep Research
+            Investigación avanzada
           </button>
         </div>
         {deepResearch && corpusSync.syncing && corpusSync.itemsSynced > 0 && (
@@ -583,7 +583,7 @@ export function InputArea() {
             <span key={corpusSync.itemsSynced} className="sync-bump" style={{ color: 'var(--color-text-secondary)' }}>
               {corpusSync.itemsSynced.toLocaleString()}
             </span>{' '}
-            items — sync in progress, results will improve as more data is indexed.
+            elementos; la búsqueda mejorará cuando termine la sincronización.
           </div>
         )}
       </div>
@@ -600,7 +600,7 @@ export function InputArea() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={selectedModel ? 'Message OpenJarvis...' : 'Pick a model first (⌘K)...'}
+          placeholder={selectedModel ? 'Escribe a NEXO…' : 'Elige un modelo desde el menú…'}
           rows={1}
           className="flex-1 bg-transparent outline-none resize-none text-sm leading-relaxed"
           style={{ color: 'var(--color-text)', maxHeight: '200px' }}
@@ -640,8 +640,8 @@ export function InputArea() {
       </div>
       <div className="flex items-center justify-center mt-2 text-[11px]" style={{ color: 'var(--color-text-tertiary)' }}>
         <span>
-          <kbd className="font-mono">Enter</kbd> to send &middot;{' '}
-          <kbd className="font-mono">Shift+Enter</kbd> for new line
+          <kbd className="font-mono">Enter</kbd> para enviar &middot;{' '}
+          <kbd className="font-mono">Shift+Enter</kbd> para salto de línea
         </span>
       </div>
     </div>

@@ -1,30 +1,21 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import {
-  MessageSquare,
-  Plus,
-  BarChart3,
-  Settings,
-  Search,
-  PanelLeftClose,
-  PanelLeft,
-  Cpu,
-  Rocket,
-  Bot,
-  Sun,
-  Moon,
-  Monitor,
-  Loader2,
-  ScrollText,
-  Database,
+  MessageSquare, Plus, BarChart3, Settings, Search, PanelLeftClose, PanelLeft,
+  Cpu, Rocket, Bot, Sun, Moon, Monitor, Loader2, ScrollText, Database,
+  MoreHorizontal, ChevronDown, Sparkles,
+  type LucideIcon,
 } from 'lucide-react';
 import { ConversationList } from './ConversationList';
 import { useAppStore } from '../../lib/store';
+
+type NavItem = { path: string; icon: LucideIcon; label: string };
 
 export function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const sidebarOpen = useAppStore((s) => s.sidebarOpen);
   const toggleSidebar = useAppStore((s) => s.toggleSidebar);
@@ -34,55 +25,81 @@ export function Sidebar() {
   const setCommandPaletteOpen = useAppStore((s) => s.setCommandPaletteOpen);
   const modelLoading = useAppStore((s) => s.modelLoading);
   const deepResearch = useAppStore((s) => s.deepResearch);
-
   const settings = useAppStore((s) => s.settings);
   const updateSettings = useAppStore((s) => s.updateSettings);
 
   const ThemeIcon = settings.theme === 'light' ? Sun : settings.theme === 'dark' ? Moon : Monitor;
   const nextTheme = settings.theme === 'light' ? 'dark' : settings.theme === 'dark' ? 'system' : 'light';
-
   const messages = useAppStore((s) => s.messages);
+
+  const closeSidebar = () => useAppStore.getState().setSidebarOpen(false);
+  const navigateTo = (path: string) => {
+    navigate(path);
+    closeSidebar();
+  };
   const handleNewChat = () => {
-    // Don't create a new chat if the current one is empty
-    if (messages.length === 0) {
-      navigate('/');
-      return;
-    }
-    createConversation(selectedModel);
+    if (messages.length > 0) createConversation(selectedModel);
     navigate('/');
+    closeSidebar();
   };
 
-  const navItems = [
-    { path: '/', icon: MessageSquare, label: 'Chat' },
-    { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
-    { path: '/data-sources', icon: Database, label: 'Data Sources' },
-    { path: '/agents', icon: Bot, label: 'Agents' },
-    { path: '/logs', icon: ScrollText, label: 'Logs' },
-    { path: '/settings', icon: Settings, label: 'Settings' },
-    { path: '/get-started', icon: Rocket, label: 'Get Started' },
+  const primaryItems: NavItem[] = [
+    { path: '/', icon: MessageSquare, label: 'Conversación' },
+    { path: '/data-sources', icon: Database, label: 'Conexiones' },
+    { path: '/agents', icon: Bot, label: 'Agentes' },
+    { path: '/settings', icon: Settings, label: 'Ajustes' },
   ];
+  const extraItems: NavItem[] = [
+    { path: '/dashboard', icon: BarChart3, label: 'Rendimiento' },
+    { path: '/logs', icon: ScrollText, label: 'Actividad' },
+    { path: '/get-started', icon: Rocket, label: 'Primeros pasos' },
+  ];
+
+  const renderItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const isActive = location.pathname === item.path;
+    return (
+      <button
+        key={item.path}
+        onClick={() => navigateTo(item.path)}
+        className="relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors w-full text-left cursor-pointer"
+        style={{
+          background: isActive ? 'var(--color-accent-subtle)' : 'transparent',
+          color: isActive ? 'var(--color-text)' : 'var(--color-text-secondary)',
+          fontWeight: isActive ? 600 : 400,
+        }}
+        onMouseEnter={(e) => {
+          if (!isActive) e.currentTarget.style.background = 'var(--color-bg-secondary)';
+        }}
+        onMouseLeave={(e) => {
+          if (!isActive) e.currentTarget.style.background = 'transparent';
+        }}
+      >
+        {isActive && (
+          <span aria-hidden="true" className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full" style={{ background: 'var(--color-accent)' }} />
+        )}
+        <Icon size={17} style={isActive ? { color: 'var(--color-accent)' } : undefined} />
+        {item.label}
+      </button>
+    );
+  };
 
   return (
     <>
-      {/* Collapse button when sidebar is closed */}
       {!sidebarOpen && (
         <button
           onClick={toggleSidebar}
-          className="fixed top-3 left-3 z-30 p-2 rounded-lg transition-colors cursor-pointer"
-          style={{ color: 'var(--color-text-secondary)', background: 'var(--color-bg-secondary)' }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--color-bg-secondary)')}
+          aria-label="Abrir menú de NEXO"
+          title="Abrir menú"
+          className="fixed top-3 left-3 z-30 p-2.5 rounded-xl transition-colors cursor-pointer"
+          style={{ color: 'var(--color-text-secondary)', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
         >
           <PanelLeft size={18} />
         </button>
       )}
 
       <aside
-        className={`
-          flex flex-col h-full shrink-0 transition-all duration-200 ease-in-out overflow-hidden
-          fixed md:relative z-30
-          ${sidebarOpen ? 'w-[260px]' : 'w-0'}
-        `}
+        className={'flex flex-col h-full shrink-0 transition-all duration-200 ease-in-out overflow-hidden fixed md:relative z-30 ' + (sidebarOpen ? 'w-[280px]' : 'w-0')}
         style={{
           background: 'var(--color-sidebar)',
           backdropFilter: 'blur(20px)',
@@ -90,143 +107,78 @@ export function Sidebar() {
           borderRight: sidebarOpen ? '1px solid var(--color-border)' : 'none',
         }}
       >
-        <div className="flex flex-col h-full w-[260px]">
-          {/* Header */}
-          <div className="flex items-center justify-between px-3 pt-3 pb-2">
-            <button
-              onClick={toggleSidebar}
-              className="p-2 rounded-lg transition-colors cursor-pointer"
-              style={{ color: 'var(--color-text-secondary)' }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
-              onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-            >
-              <PanelLeftClose size={18} />
-            </button>
+        <div className="flex flex-col h-full w-[280px]">
+          <div className="flex items-center justify-between px-4 pt-4 pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: 'var(--color-accent-subtle)', color: 'var(--color-accent)' }}>
+                <Sparkles size={17} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold tracking-wide" style={{ color: 'var(--color-text)' }}>NEXO</div>
+                <div className="text-[11px]" style={{ color: 'var(--color-text-tertiary)' }}>Asistente personal</div>
+              </div>
+            </div>
             <div className="flex items-center gap-1">
-              <button
-                onClick={() => updateSettings({ theme: nextTheme })}
-                className="p-2 rounded-lg transition-colors cursor-pointer"
-                style={{ color: 'var(--color-text-secondary)' }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                title={`Theme: ${settings.theme} (click for ${nextTheme})`}
-              >
+              <button onClick={() => updateSettings({ theme: nextTheme })} className="p-2 rounded-lg transition-colors cursor-pointer" style={{ color: 'var(--color-text-secondary)' }} title={'Tema: ' + settings.theme} aria-label="Cambiar tema">
                 <ThemeIcon size={16} />
               </button>
-              <button
-                onClick={handleNewChat}
-                className="p-2 rounded-lg transition-colors cursor-pointer"
-                style={{ color: 'var(--color-text-secondary)' }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                title="New chat"
-              >
+              <button onClick={handleNewChat} className="p-2 rounded-lg transition-colors cursor-pointer" style={{ color: 'var(--color-text-secondary)' }} title="Nueva conversación" aria-label="Nueva conversación">
                 <Plus size={18} />
+              </button>
+              <button onClick={toggleSidebar} className="p-2 rounded-lg transition-colors cursor-pointer" style={{ color: 'var(--color-text-secondary)' }} title="Cerrar menú" aria-label="Cerrar menú">
+                <PanelLeftClose size={17} />
               </button>
             </div>
           </div>
 
-          {/* Model badge */}
           <button
             onClick={() => setCommandPaletteOpen(true)}
-            className="mx-3 mb-2 flex items-center gap-2 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer"
-            style={{
-              background: 'var(--color-bg-secondary)',
-              color: 'var(--color-text-secondary)',
-              border: '1px solid var(--color-border)',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--color-bg-secondary)')}
+            className="mx-3 mb-3 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
+            style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+            title="Cambiar modelo"
           >
-            {modelLoading ? (
-              <Loader2 size={14} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
-            ) : (
-              <Cpu size={14} />
-            )}
+            {modelLoading ? <Loader2 size={15} className="animate-spin" style={{ color: 'var(--color-accent)' }} /> : <Cpu size={15} />}
             <div className="flex-1 min-w-0">
-              <span
-                className="truncate block text-left"
-                style={{ color: deepResearch ? 'var(--color-accent)' : 'var(--color-text)' }}
-              >
-                {deepResearch
-                  ? 'Deep Research'
-                  : selectedModel || serverInfo?.model || 'Select model'}
+              <span className="truncate block text-left font-medium" style={{ color: deepResearch ? 'var(--color-accent)' : 'var(--color-text)' }}>
+                {deepResearch ? 'Investigación avanzada' : selectedModel || serverInfo?.model || 'Elegir modelo'}
               </span>
-              {modelLoading && (
-                <span className="text-[10px] block text-left" style={{ color: 'var(--color-accent)' }}>
-                  Loading model...
-                </span>
-              )}
+              {modelLoading && <span className="text-[10px] block text-left" style={{ color: 'var(--color-accent)' }}>Cargando modelo…</span>}
             </div>
-            {!modelLoading && (
-              <kbd
-                className="text-[10px] px-1.5 py-0.5 rounded font-mono"
-                style={{ background: 'var(--color-bg-tertiary)', color: 'var(--color-text-tertiary)' }}
-              >
-                ⌘K
-              </kbd>
-            )}
+            {!modelLoading && <kbd className="text-[10px] px-1.5 py-0.5 rounded font-mono" style={{ background: 'var(--color-bg-tertiary)', color: 'var(--color-text-tertiary)' }}>⌘K</kbd>}
           </button>
 
-          {/* Search */}
           <div className="px-3 mb-2">
-            <div
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm"
-              style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
-            >
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm" style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}>
               <Search size={14} style={{ color: 'var(--color-text-tertiary)' }} />
               <input
                 type="text"
-                placeholder="Search chats..."
+                placeholder="Buscar conversaciones…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 bg-transparent outline-none text-sm"
+                className="flex-1 bg-transparent outline-none text-sm min-w-0"
                 style={{ color: 'var(--color-text)' }}
               />
             </div>
           </div>
 
-          {/* Conversation list */}
           <div className="flex-1 overflow-y-auto px-2">
+            <div className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-tertiary)' }}>Historial</div>
             <ConversationList searchQuery={searchQuery} />
           </div>
 
-          {/* Bottom nav */}
-          <nav className="px-2 pb-3 pt-2 flex flex-col gap-0.5" style={{ borderTop: '1px solid var(--color-border)' }}>
-            {navItems.map((item) => {
-              const isActive = location.pathname === item.path;
-              return (
-                <button
-                  key={item.path}
-                  onClick={() => navigate(item.path)}
-                  className="relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors w-full text-left cursor-pointer"
-                  style={{
-                    background: isActive ? 'var(--color-accent-subtle)' : 'transparent',
-                    color: isActive ? 'var(--color-text)' : 'var(--color-text-secondary)',
-                    fontWeight: isActive ? 500 : 400,
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) e.currentTarget.style.background = 'var(--color-bg-secondary)';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) e.currentTarget.style.background = 'transparent';
-                  }}
-                >
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full"
-                      style={{
-                        background: 'var(--color-accent)',
-                        boxShadow: '0 0 8px var(--color-accent-glow)',
-                      }}
-                    />
-                  )}
-                  <item.icon size={16} style={isActive ? { color: 'var(--color-accent)' } : undefined} />
-                  {item.label}
-                </button>
-              );
-            })}
+          <nav className="px-2 pb-3 pt-2 flex flex-col gap-1" style={{ borderTop: '1px solid var(--color-border)' }}>
+            {primaryItems.map(renderItem)}
+            <button
+              onClick={() => setMoreOpen((open) => !open)}
+              aria-expanded={moreOpen}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors w-full text-left cursor-pointer"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              <MoreHorizontal size={17} />
+              <span className="flex-1">Más herramientas</span>
+              <ChevronDown size={15} style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }} />
+            </button>
+            {moreOpen && <div className="ml-3 pl-2 flex flex-col gap-1" style={{ borderLeft: '1px solid var(--color-border)' }}>{extraItems.map(renderItem)}</div>}
           </nav>
         </div>
       </aside>

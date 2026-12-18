@@ -13,16 +13,16 @@ export function MicButton({ state, onClick, disabled, reason }: MicButtonProps) 
 
   const tooltipText =
     reason === 'not-enabled'
-      ? 'Enable in Settings'
+      ? 'Activa la voz en Ajustes'
       : reason === 'no-backend'
-        ? 'Speech backend not configured'
+        ? 'El servicio de voz no está configurado'
         : reason === 'streaming'
-          ? 'Wait for response'
+          ? 'Espera a que termine la respuesta'
           : state === 'recording'
-            ? 'Stop recording'
+            ? 'Detener grabación'
             : state === 'transcribing'
-              ? 'Transcribing...'
-              : 'Voice input';
+              ? 'Transcribiendo…'
+              : 'Hablar con NEXO';
 
   const isInactive = disabled || state === 'transcribing';
 
@@ -35,29 +35,31 @@ export function MicButton({ state, onClick, disabled, reason }: MicButtonProps) 
       <button
         onClick={onClick}
         disabled={isInactive}
-        className="p-2 rounded-xl transition-all shrink-0"
+        aria-label="Hablar con NEXO"
+        title={tooltipText}
+        className="p-2.5 rounded-xl transition-all shrink-0"
         style={{
           background: state === 'recording'
             ? 'var(--color-error)'
-            : 'transparent',
+            : 'var(--color-accent-subtle)',
           color: state === 'recording'
             ? 'white'
             : isInactive
               ? 'var(--color-text-tertiary)'
-              : 'var(--color-text-secondary)',
+              : 'var(--color-accent)',
           cursor: isInactive ? 'default' : 'pointer',
           opacity: isInactive ? 0.35 : 1,
           animation: state === 'recording' ? 'pulse 1.5s ease-in-out infinite' : 'none',
         }}
       >
         {state === 'transcribing' ? (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor">
             <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="28" strokeDashoffset="10">
               <animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite" />
             </circle>
           </svg>
         ) : (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor">
             <path d="M5 3a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0V3z" />
             <path d="M3.5 6.5A.5.5 0 0 1 4 7v1a4 4 0 0 0 8 0V7a.5.5 0 0 1 1 0v1a5 5 0 0 1-4.5 4.975V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 .5-.5z" />
           </svg>
