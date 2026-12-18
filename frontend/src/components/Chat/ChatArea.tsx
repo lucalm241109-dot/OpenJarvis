@@ -140,9 +140,8 @@ export function ChatArea() {
             <div className="text-[11px]" style={{ color: 'var(--color-text-tertiary)' }}>Tu asistente personal</div>
           </div>
         </div>
-        <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-          <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--color-success)' }} />
-          Voz y texto
+        <div className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
+          Habla o escribe
         </div>
       </header>
 
