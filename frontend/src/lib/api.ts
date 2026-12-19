@@ -329,12 +329,14 @@ export async function preloadModel(modelName: string, owner?: string): Promise<v
   // Trigger Ollama to load the model into memory (empty prompt, no generation).
   const ollamaUrl = 'http://127.0.0.1:11434';
   try {
-    const res = await fetch(`${ollamaUrl}/api/generate`, {
+    const preloadRequest: RequestInit & { targetAddressSpace?: 'loopback' } = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: modelName, prompt: '', keep_alive: '5m' }),
       signal: AbortSignal.timeout(120_000),
-    });
+      targetAddressSpace: 'loopback',
+    };
+    const res = await fetch(`${ollamaUrl}/api/generate`, preloadRequest);
     if (!res.ok) throw new Error(`Preload failed: ${res.status}`);
   } catch (e: any) {
     if (e.name === 'TimeoutError') throw new Error('Model load timed out (120s)');
