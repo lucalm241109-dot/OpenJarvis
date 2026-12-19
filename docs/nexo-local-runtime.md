@@ -21,7 +21,7 @@ Hazlo en un ordenador personal en el que tengas permiso para instalar programas.
 
 El script solicita confirmación antes de instalar Ollama, eSpeak NG y las dependencias del motor. Usa detección de hardware de OpenJarvis para elegir un modelo local; después descarga el modelo y configura el servicio para escuchar únicamente en `127.0.0.1:8000`.
 
-El perfil de NEXO activa memoria local SQLite y extracción de recuerdos en el propio PC, búsqueda local de correos y eventos sincronizados mediante herramientas de solo lectura, reconocimiento de voz en español con Faster-Whisper y voz española Kokoro (`ef_dora`). La primera descarga de Whisper/Kokoro puede producirse al utilizar la voz por primera vez. Después, entra en **Ajustes → Voz** y activa **Reconocimiento de voz** y **Lectura en voz alta**. La lectura automática queda apagada hasta que decidas activarla.
+El perfil de NEXO activa memoria local SQLite y extracción de recuerdos en el propio PC, búsqueda local de correos y eventos sincronizados mediante herramientas de solo lectura, reconocimiento de voz en español con Faster-Whisper y voz española Kokoro (`ef_dora`). Si ya tenías una configuración, el instalador ofrece volver a detectar el hardware y elegir un modelo Ollama recomendado; primero guarda una copia de seguridad. La primera descarga de Whisper/Kokoro puede producirse al utilizar la voz por primera vez. Después, entra en **Ajustes → Voz** y activa **Reconocimiento de voz** y **Lectura en voz alta**. La lectura automática queda apagada hasta que decidas activarla.
 
 ## 2. Conectar la web con el motor
 
