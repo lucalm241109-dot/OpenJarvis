@@ -342,7 +342,7 @@ export const SOURCE_CATALOG: ConnectorMeta[] = [
     ],
     inputFields: [
       { name: 'email', placeholder: 'Client ID (e.g. 123456-abc.apps.googleusercontent.com)', type: 'text' },
-      { name: 'password', placeholder: 'Client Secret', type: 'password' },
+      { name: 'password', placeholder: 'Secreto de cliente de Google', type: 'password' },
     ],
   },
   // ── PIM (Calendar, Contacts) ───────────────────────────────────────
@@ -357,26 +357,26 @@ export const SOURCE_CATALOG: ConnectorMeta[] = [
     unitLabel: 'events',
     steps: [
       {
-        label: 'Go to Google Cloud Console → use the same project as Google Drive (or create a new one)',
+        label: 'Abre Google Cloud y crea o selecciona un proyecto para NEXO.',
         url: 'https://console.cloud.google.com/projectcreate',
         urlLabel: 'Open Console',
       },
       {
-        label: 'Enable the Google Calendar API: click the link below, select your project, then click "Enable"',
+        label: 'Activa Google Calendar API en tu proyecto de Google Cloud.',
         url: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
         urlLabel: 'Enable Calendar API',
       },
       {
-        label: 'Go to Credentials → "+ Create Credentials" → "OAuth client ID" → Application type: "Desktop app" → "Create". Copy the Client ID and Client Secret',
+        label: 'Crea un ID de cliente OAuth de tipo aplicación de escritorio y copia el ID y el secreto de cliente.',
         url: 'https://console.cloud.google.com/apis/credentials',
         urlLabel: 'Open Credentials',
       },
       {
-        label: 'Paste the Client ID and Client Secret below (you can reuse the same OAuth client as Google Drive if you enabled both APIs in the same project)',
+        label: 'Pega el ID y el secreto de cliente. NEXO pedirá acceso de solo lectura al calendario.',
       },
     ],
     inputFields: [
-      { name: 'email', placeholder: 'Client ID', type: 'text' },
+      { name: 'email', placeholder: 'ID de cliente de Google', type: 'text' },
       { name: 'password', placeholder: 'Client Secret', type: 'password' },
     ],
   },
