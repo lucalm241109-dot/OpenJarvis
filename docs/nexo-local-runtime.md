@@ -21,7 +21,7 @@ Hazlo en un ordenador personal en el que tengas permiso para instalar programas.
 
 El script solicita confirmación antes de instalar Ollama, eSpeak NG y las dependencias del motor. Usa detección de hardware de OpenJarvis para elegir un modelo local; después descarga el modelo y configura el servicio para escuchar únicamente en `127.0.0.1:8000`.
 
-El perfil de NEXO activa memoria local SQLite y extracción de recuerdos en el propio PC, reconocimiento de voz en español con Faster-Whisper y voz española Kokoro (`ef_dora`). La primera descarga de Whisper/Kokoro puede producirse al utilizar la voz por primera vez.
+El perfil de NEXO activa memoria local SQLite y extracción de recuerdos en el propio PC, reconocimiento de voz en español con Faster-Whisper y voz española Kokoro (`ef_dora`). La primera descarga de Whisper/Kokoro puede producirse al utilizar la voz por primera vez. Después, entra en **Ajustes → Voz** y activa **Reconocimiento de voz** y **Lectura en voz alta**. La lectura automática queda apagada hasta que decidas activarla.
 
 ## 2. Conectar la web con el motor
 
@@ -36,7 +36,7 @@ Al terminar, la ventana de PowerShell muestra una **clave API local**.
 
 La web se sirve mediante HTTPS y declara que el destino es loopback. Los navegadores compatibles pueden exigir ese permiso explícito para que una página pública contacte con un servicio de tu ordenador. <https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access>
 
-Mantén abierta la ventana de PowerShell donde se ejecuta `jarvis serve`. Para detener el motor, pulsa Ctrl+C. Para volver a iniciarlo en otro momento, ejecuta el instalador de nuevo; conserva la configuración y hace una copia de seguridad antes de modificarla.
+Mantén abierta la ventana de PowerShell donde se ejecuta `jarvis serve`. Para detener el motor, pulsa Ctrl+C. Para volver a iniciarlo en otro momento, ejecuta `./scripts/nexo/start-windows.ps1`. No necesitas repetir la instalación.
 
 ## 3. Memoria y permisos de las herramientas
 
