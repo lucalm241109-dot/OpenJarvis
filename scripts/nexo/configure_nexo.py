@@ -88,7 +88,7 @@ def main() -> int:
 
     tools = section(document, "tools")
     enabled_tools = tomlkit.array()
-    for name in ("think", "calculator", "web_search"):
+    for name in ("think", "calculator", "web_search", "knowledge_search", "knowledge_sql", "scan_chunks"):
         enabled_tools.append(name)
     tools["enabled"] = enabled_tools
     mcp = section(tools, "mcp")
