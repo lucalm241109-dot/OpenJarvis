@@ -142,6 +142,10 @@ if (Test-Path $configPath) {
     $backupPath = "$configPath.before-nexo-$(Get-Date -Format 'yyyyMMdd-HHmmss').bak"
     Copy-Item $configPath $backupPath
     Write-Host "Copia de seguridad guardada en: $backupPath"
+    if (Confirm-Install "¿Volver a detectar el hardware y seleccionar un modelo Ollama recomendado? La configuración actual ya está respaldada.") {
+        & uv run --python 3.12 jarvis init --engine ollama --force --no-download --no-analytics
+        if ($LASTEXITCODE -ne 0) { throw "No se pudo regenerar config.toml. Revisa la salida de jarvis init." }
+    }
 } else {
     & uv run --python 3.12 jarvis init --engine ollama --force --no-download --no-analytics
     if ($LASTEXITCODE -ne 0) { throw "No se pudo crear config.toml. Revisa la salida de jarvis init." }
