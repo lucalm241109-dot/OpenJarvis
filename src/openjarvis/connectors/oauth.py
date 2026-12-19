@@ -52,20 +52,15 @@ class OAuthProvider:
     credential_files: Tuple[str, ...] = ()
 
 
-# Combined scopes for all Google connectors so a single OAuth consent
-# authorises Drive, Calendar, Contacts, Gmail, and Tasks at once.
+# Least-privilege Google consent for the NEXO personal assistant.
+# Gmail and Calendar are read-only: NEXO can search and index information,
+# but cannot send, delete, archive, label-modify, or edit calendar events.
 GOOGLE_ALL_SCOPES: List[str] = [
     "openid",
     "email",
     "profile",
-    "https://www.googleapis.com/auth/drive.readonly",
-    # Read-only by default: NEXO can review events without changing calendars.
     "https://www.googleapis.com/auth/calendar.readonly",
-    "https://www.googleapis.com/auth/contacts.readonly",
-    # Read-only by default: NEXO can search and index mail without being
-    # able to archive, label-modify, or delete messages.
     "https://www.googleapis.com/auth/gmail.readonly",
-    "https://www.googleapis.com/auth/tasks.readonly",
 ]
 
 OAUTH_PROVIDERS: Dict[str, OAuthProvider] = {
