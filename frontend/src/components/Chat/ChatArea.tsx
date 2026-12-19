@@ -6,8 +6,9 @@ import { StreamingDots } from './StreamingDots';
 import { useAppStore } from '../../lib/store';
 import { shouldAutoplayFinishedReply, useTtsStore } from '../../lib/tts';
 import { stripThinkTags } from '../../lib/message-text';
-import { Sparkles, Database, X } from 'lucide-react';
+import { Sparkles, Database, X, Laptop, Loader2 } from 'lucide-react';
 import { listConnectors } from '../../lib/connectors-api';
+import { checkHealth, enableNexoLocalApi, isNexoHostedPage, isNexoLocalApiEnabled } from '../../lib/api';
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -21,6 +22,9 @@ export function ChatArea() {
   const messages = useAppStore((s) => s.messages);
   const streamState = useAppStore((s) => s.streamState);
   const navigate = useNavigate();
+  const serverInfo = useAppStore((s) => s.serverInfo);
+  const [localRuntimeConnecting, setLocalRuntimeConnecting] = useState(false);
+  const [localRuntimeError, setLocalRuntimeError] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const shouldAutoScroll = useRef(true);
   const wasStreaming = useRef(false);
@@ -126,6 +130,24 @@ export function ChatArea() {
     }
   };
 
+  const handleConnectLocalRuntime = useCallback(async () => {
+    setLocalRuntimeError('');
+    setLocalRuntimeConnecting(true);
+    try {
+      enableNexoLocalApi();
+      const reachable = await checkHealth();
+      if (!reachable) {
+        setLocalRuntimeError('No encuentro el motor en este PC. Ejecuta el instalador de Windows y deja abierta la ventana de NEXO Engine.');
+        return;
+      }
+      window.location.reload();
+    } catch (error) {
+      setLocalRuntimeError(error instanceof Error ? error.message : 'No se pudo conectar con el motor local.');
+    } finally {
+      setLocalRuntimeConnecting(false);
+    }
+  }, []);
+
   const isEmpty = messages.length === 0 && !isCurrentChatStreaming;
 
   return (
@@ -204,6 +226,43 @@ export function ChatArea() {
               <Database size={14} style={{ color: 'var(--color-accent)' }} />
               Conectar aplicaciones
             </button>
+
+            {isNexoHostedPage() && (
+              <div className="mt-5 flex flex-col items-center gap-2">
+                <button
+                  onClick={handleConnectLocalRuntime}
+                  disabled={localRuntimeConnecting}
+                  className="flex items-center gap-2 px-5 py-3 rounded-full text-sm font-medium cursor-pointer transition-colors disabled:opacity-60"
+                  style={{ background: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+                >
+                  {localRuntimeConnecting ? <Loader2 size={16} className="animate-spin" /> : <Laptop size={16} />}
+                  {localRuntimeConnecting
+                    ? 'Conectando con este PC…'
+                    : serverInfo
+                      ? 'Revisar motor local'
+                      : isNexoLocalApiEnabled()
+                        ? 'Reintentar conexión local'
+                        : 'Conectar motor local'}
+                </button>
+                <p className="max-w-md text-center text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
+                  La primera vez, Chrome te pedirá permiso para conectar con el servicio local de este ordenador.
+                </p>
+                {localRuntimeError && (
+                  <p role="status" className="max-w-md text-center text-xs" style={{ color: 'var(--color-error)' }}>
+                    {localRuntimeError}
+                  </p>
+                )}
+                <a
+                  href="https://github.com/lucalm241109-dot/OpenJarvis/blob/main/docs/nexo-local-runtime.md"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs underline"
+                  style={{ color: 'var(--color-text-tertiary)' }}
+                >
+                  Guía de instalación de NEXO Engine
+                </a>
+              </div>
+            )}
           </div>
         ) : (
           <div className="max-w-[var(--chat-max-width)] mx-auto px-4 py-6">
