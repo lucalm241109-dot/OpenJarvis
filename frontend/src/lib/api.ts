@@ -189,6 +189,9 @@ export const apiFetch = async (
   path: string,
   init: RequestInit = {},
 ): Promise<Response> => {
+  if (isNexoHostedPage() && !isNexoLocalApiEnabled() && !getSettingsApiUrl()) {
+    throw new Error('Conecta NEXO Engine desde la pantalla principal para usar el motor local.');
+  }
   const url = resolveApiUrl(path);
   const headers = authHeaders(
     (init.headers as Record<string, string> | undefined) ?? {},
@@ -364,6 +367,9 @@ export async function checkHealth(): Promise<boolean> {
     } catch {
       return false;
     }
+  }
+  if (isNexoHostedPage() && !isNexoLocalApiEnabled() && !getSettingsApiUrl()) {
+    return false;
   }
 
   const probe = async (url: string, addressSpace?: 'loopback'): Promise<boolean> => {
