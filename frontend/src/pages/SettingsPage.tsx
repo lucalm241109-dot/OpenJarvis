@@ -542,19 +542,19 @@ export function SettingsPage() {
           </Section>
 
           {/* Connection */}
-          <Section title="Connection">
-            <SettingRow label="Server status" description={serverInfo ? `${serverInfo.engine} / ${serverInfo.model}` : 'Not connected'}>
+          <Section title="Conexión con NEXO Engine">
+            <SettingRow label="Estado del motor" description={serverInfo ? `${serverInfo.engine} / ${serverInfo.model}` : 'Motor local no detectado'}>
               <div className="flex items-center gap-2">
                 <span
                   className="w-2 h-2 rounded-full"
                   style={{ background: healthy === true ? 'var(--color-success)' : healthy === false ? 'var(--color-error)' : 'var(--color-text-tertiary)' }}
                 />
                 <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                  {healthy === true ? 'Connected' : healthy === false ? 'Disconnected' : 'Checking...'}
+                  {healthy === true ? 'Conectado' : healthy === false ? 'Desconectado' : 'Comprobando…'}
                 </span>
               </div>
             </SettingRow>
-            <SettingRow label="API URL" description="Set if backend runs on a different port or host">
+            <SettingRow label="Dirección API" description="Vacío = NEXO busca su motor en este PC. Cambia esto solo si el servidor está en otro equipo.">
               <input
                 type="text"
                 value={settings.apiUrl}
@@ -568,12 +568,12 @@ export function SettingsPage() {
                 }}
               />
             </SettingRow>
-            <SettingRow label="API key" description="Required only if the server was started with an API key">
+            <SettingRow label="Clave local" description="Pega aquí la clave que muestra el instalador de NEXO Engine. Se guarda solo en este navegador.">
               <input
                 type="password"
                 value={settings.apiKey}
                 onChange={(e) => { updateSettings({ apiKey: e.target.value }); showSaved(); }}
-                placeholder="OPENJARVIS_API_KEY"
+                placeholder="Clave generada en tu PC"
                 autoComplete="off"
                 className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                 style={{
