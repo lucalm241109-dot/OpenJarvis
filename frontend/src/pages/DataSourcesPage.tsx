@@ -301,8 +301,8 @@ function GenericConnectPanel({
       </div>
       <InlineConnectForm
         fields={[
-          { name: 'email', placeholder: 'Client ID', type: 'text' },
-          { name: 'password', placeholder: 'Client Secret', type: 'password' },
+          { name: 'email', placeholder: 'ID de cliente de Google', type: 'text' },
+          { name: 'password', placeholder: 'Secreto de cliente de Google', type: 'password' },
         ]}
         loading={loading}
         disabled={disabled}
@@ -567,7 +567,7 @@ function GmailOAuthAdvanced({
           textDecoration: 'underline',
         }}
       >
-        {open ? 'Hide advanced' : 'Advanced: Connect with Google OAuth'}
+        {open ? 'Ocultar conexión de Google' : 'Conectar con Google (recomendado, solo lectura)'}
       </button>
       {open && (
         <div
@@ -580,8 +580,8 @@ function GmailOAuthAdvanced({
           }}
         >
           <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 8 }}>
-            For developers with an existing Google Cloud project. Enable the
-            Gmail API and create a Desktop OAuth client at{' '}
+            Habilita Gmail API en Google Cloud y crea un cliente OAuth de escritorio.
+            NEXO solo solicitará permiso de lectura para consultar e indexar correos.{' '}
             <a
               href="https://console.cloud.google.com/apis/credentials"
               target="_blank"
@@ -590,7 +590,7 @@ function GmailOAuthAdvanced({
             >
               Google Cloud Credentials →
             </a>{' '}
-            then paste the Client ID and Client Secret below.
+            Después pega aquí el ID y el secreto de cliente. No uses la contraseña normal de Gmail.
           </div>
           <InlineConnectForm
             fields={[

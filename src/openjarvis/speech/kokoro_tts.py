@@ -339,6 +339,10 @@ class KokoroTTSBackend(TTSBackend):
             "zm_yunxi",
             "zm_yunxia",
             "zm_yunyang",
+            # Spanish
+            "ef_dora",
+            "em_alex",
+            "em_santa",
             # Japanese
             "jf_alpha",
             "jf_gongitsune",
