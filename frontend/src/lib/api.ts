@@ -57,6 +57,51 @@ export async function initApiBase(): Promise<void> {
 }
 
 const DESKTOP_API_FALLBACK = 'http://127.0.0.1:8000';
+const NEXO_LOCAL_API_ENABLED_KEY = 'nexo-local-api-enabled';
+const NEXO_PRODUCTION_HOSTS = new Set([
+  'nexo-2-0-rho.vercel.app',
+  'nexo-2-0-luca-2aa0.vercel.app',
+  'nexo-2-0-git-main-luca-2aa0.vercel.app',
+]);
+
+/** True only for the published NEXO web app, not for development or other hosts. */
+export const isNexoHostedPage = (): boolean =>
+  typeof window !== 'undefined' && NEXO_PRODUCTION_HOSTS.has(window.location.hostname);
+
+/** Local access is opt-in and is enabled only after a user-initiated connection attempt. */
+export const isNexoLocalApiEnabled = (): boolean => {
+  if (!isNexoHostedPage()) return false;
+  try {
+    return localStorage.getItem(NEXO_LOCAL_API_ENABLED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+export const enableNexoLocalApi = (): void => {
+  if (!isNexoHostedPage()) throw new Error('La conexión automática solo está disponible en NEXO web.');
+  localStorage.setItem(NEXO_LOCAL_API_ENABLED_KEY, 'true');
+};
+
+export const disableNexoLocalApi = (): void => {
+  try {
+    localStorage.removeItem(NEXO_LOCAL_API_ENABLED_KEY);
+  } catch {
+    // Storage may be unavailable in private browsing; the API URL can still be cleared in Settings.
+  }
+};
+
+/** Chrome Local Network Access requires an explicit loopback address-space declaration. */
+const targetAddressSpaceFor = (url: string): 'loopback' | undefined => {
+  try {
+    const hostname = new URL(url, typeof window !== 'undefined' ? window.location.href : 'http://localhost/').hostname.toLowerCase();
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1'
+      ? 'loopback'
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 const getSettingsApiUrl = (): string => {
   try {
@@ -74,6 +119,7 @@ export const getBase = (): string => {
   if (settingsUrl) return settingsUrl;
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
   if (isTauri()) return _tauriApiBase || DESKTOP_API_FALLBACK;
+  if (isNexoHostedPage() && isNexoLocalApiEnabled()) return 'http://localhost:8000';
   return '';
 };
 
@@ -147,7 +193,10 @@ export const apiFetch = async (
   const headers = authHeaders(
     (init.headers as Record<string, string> | undefined) ?? {},
   );
-  return fetch(url, { ...init, headers });
+  const requestInit: RequestInit & { targetAddressSpace?: 'loopback' } = { ...init, headers };
+  const addressSpace = targetAddressSpaceFor(url);
+  if (addressSpace) requestInit.targetAddressSpace = addressSpace;
+  return fetch(url, requestInit);
 };
 
 async function tauriInvoke<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -314,31 +363,30 @@ export async function checkHealth(): Promise<boolean> {
       return false;
     }
   }
-  // In the browser, hit /health relative to the page origin so the request
-  // flows through whatever path is already serving the SPA — the Vite
-  // proxy in dev, FastAPI's static mount in prod. This avoids the
-  // false-negative "Cannot reach backend" banner when getBase() points at
-  // an absolute URL the browser can't reach directly.
-  //
-  // If /health itself fails for any reason (proxy quirk, stale service
-  // worker, etc.) fall back to an arbitrary API endpoint we know the rest
-  // of the app polls successfully. If THAT also fails we genuinely can't
-  // reach the backend.
-  const probe = async (url: string): Promise<boolean> => {
+
+  const probe = async (url: string, addressSpace?: 'loopback'): Promise<boolean> => {
     try {
-      const res = await fetch(url, { cache: 'no-store' });
+      const requestInit: RequestInit & { targetAddressSpace?: 'loopback' } = { cache: 'no-store' };
+      if (addressSpace) requestInit.targetAddressSpace = addressSpace;
+      const res = await fetch(url, requestInit);
       return res.ok;
     } catch {
       return false;
     }
   };
-  // In browser mode Vite serves the SPA on a different port than the API.
-  // Probe the configured API base first; the relative fallback supports
-  // production deployments where both are served from one origin.
+
   const base = getBase().replace(/\/+$/, '');
-  if (base && await probe(`${base}/health`)) return true;
+  if (base) {
+    // When NEXO is hosted on HTTPS and the engine is on this PC, the user
+    // starts this probe from the explicit "Conectar motor local" button.
+    // Do not fall back to Vercel's own /health route when a server was chosen.
+    const addressSpace = targetAddressSpaceFor(base);
+    if (await probe(`${base}/health`, addressSpace)) return true;
+    return probe(`${base}/v1/connectors`, addressSpace);
+  }
+
+  // Local development: the Vite proxy or FastAPI static mount serves these paths.
   if (await probe('/health')) return true;
-  if (base && await probe(`${base}/v1/connectors`)) return true;
   return probe('/v1/connectors');
 }
 
