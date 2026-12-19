@@ -21,7 +21,7 @@ Hazlo en un ordenador personal en el que tengas permiso para instalar programas.
 
 El script solicita confirmación antes de instalar Ollama, eSpeak NG y las dependencias del motor. Usa detección de hardware de OpenJarvis para elegir un modelo local; después descarga el modelo y configura el servicio para escuchar únicamente en `127.0.0.1:8000`.
 
-El perfil de NEXO activa memoria local SQLite y extracción de recuerdos en el propio PC, reconocimiento de voz en español con Faster-Whisper y voz española Kokoro (`ef_dora`). La primera descarga de Whisper/Kokoro puede producirse al utilizar la voz por primera vez. Después, entra en **Ajustes → Voz** y activa **Reconocimiento de voz** y **Lectura en voz alta**. La lectura automática queda apagada hasta que decidas activarla.
+El perfil de NEXO activa memoria local SQLite y extracción de recuerdos en el propio PC, búsqueda local de correos y eventos sincronizados mediante herramientas de solo lectura, reconocimiento de voz en español con Faster-Whisper y voz española Kokoro (`ef_dora`). La primera descarga de Whisper/Kokoro puede producirse al utilizar la voz por primera vez. Después, entra en **Ajustes → Voz** y activa **Reconocimiento de voz** y **Lectura en voz alta**. La lectura automática queda apagada hasta que decidas activarla.
 
 ## 2. Conectar la web con el motor
 
@@ -46,13 +46,14 @@ Por seguridad, el perfil limita las herramientas iniciales a razonamiento, calcu
 
 ## 4. Conectar Gmail y Google Calendar
 
-La integración ya está en el código de OpenJarvis, pero requiere una aplicación OAuth propia y que tú autorices tu cuenta de Google. El instalador no puede aceptar el consentimiento por ti.
+La integración ya está en el código de OpenJarvis y el motor queda preparado para consultar los datos que sincronices, pero requiere una aplicación OAuth propia y que tú autorices tu cuenta de Google. El instalador no puede aceptar el consentimiento por ti.
 
 1. Crea un proyecto en Google Cloud con ayuda de un adulto responsable si tu cuenta o las políticas de Google lo requieren.
 2. Habilita **Gmail API** y **Google Calendar API**.
-3. Crea credenciales OAuth para una aplicación de escritorio.
-4. En NEXO, conecta Gmail y Google Calendar desde **Conexiones** y sigue el flujo OAuth del servidor local. Introduce el ID y secreto de cliente únicamente en la ventana de conexión de NEXO, nunca en el chat ni en un repositorio.
-5. Revisa con cuidado la pantalla de consentimiento antes de aceptar.
+3. Crea credenciales OAuth para una aplicación de escritorio en ese proyecto.
+4. En NEXO, entra en **Conexiones**. En la tarjeta Gmail abre **Conectar con Google (recomendado, solo lectura)**; en Google Calendar abre su tarjeta y pega el mismo ID y secreto de cliente.
+5. El navegador abrirá el consentimiento de Google. Revisa los permisos y acepta solo si reconoces la aplicación y estás de acuerdo.
+6. No introduzcas tu contraseña normal de Gmail. El ID y el secreto de cliente se envían al motor local y se guardan en la carpeta privada de OpenJarvis; no los subas a GitHub ni los pongas en Vercel.
 
 He dejado los permisos de Google en **solo lectura** por defecto: NEXO puede consultar e indexar correo y eventos, pero no enviar, borrar, archivar correos ni modificar calendarios. Para habilitar acciones de escritura habría que diseñar un permiso separado y mantener confirmación explícita antes de cada acción. Si ya autorizaste una versión anterior con permisos más amplios, revoca el acceso antiguo en tu cuenta de Google y vuelve a autorizarlo para aplicar los nuevos alcances.
 
