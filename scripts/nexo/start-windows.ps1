@@ -23,7 +23,7 @@ if (-not $ollamaCommand) {
 if (-not $ollamaCommand) {
     throw "No encuentro Ollama. Ejecuta primero scripts/nexo/setup-windows.ps1."
 }
-$OllamaPath = $ollamaCommand.Source
+$OllamaPath = if ($ollamaCommand -is [System.IO.FileInfo]) { $ollamaCommand.FullName } else { $ollamaCommand.Source }
 if ([string]::IsNullOrWhiteSpace($OllamaPath)) { $OllamaPath = $ollamaCommand.Definition }
 
 $serverAlreadyRunning = $false
