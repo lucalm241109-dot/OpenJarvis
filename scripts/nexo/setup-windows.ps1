@@ -79,7 +79,7 @@ if (-not $ollamaCommand) {
 if (-not $ollamaCommand) {
     throw "No encuentro ollama.exe después de instalarlo. Reinicia PowerShell y vuelve a ejecutar el script."
 }
-$OllamaPath = $ollamaCommand.Source
+$OllamaPath = if ($ollamaCommand -is [System.IO.FileInfo]) { $ollamaCommand.FullName } else { $ollamaCommand.Source }
 if ([string]::IsNullOrWhiteSpace($OllamaPath)) { $OllamaPath = $ollamaCommand.Definition }
 
 # Start Ollama if its local API is not already running.
@@ -163,7 +163,14 @@ if ([string]::IsNullOrWhiteSpace($Model)) { $Model = "qwen3:0.6b" }
 # 8. Download the hardware-recommended model. The init step chose the model using local hardware detection.
 Write-Host ""
 Write-Host "Modelo seleccionado: $Model" -ForegroundColor Cyan
-if (Confirm-Install "¿Descargar este modelo en Ollama ahora?") {
+$installedModels = @()
+try {
+    $installedModels = (Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 5).models
+} catch {}
+$modelAlreadyInstalled = @($installedModels | Where-Object { $_.name -eq $Model }).Count -gt 0
+if ($modelAlreadyInstalled) {
+    Write-Host "El modelo $Model ya está instalado."
+} elseif (Confirm-Install "¿Descargar este modelo en Ollama ahora?") {
     & $OllamaPath pull $Model
     if ($LASTEXITCODE -ne 0) { throw "La descarga del modelo ha fallado. Puedes reintentarlo con: ollama pull $Model" }
 } else {
@@ -185,5 +192,5 @@ Write-Host "Vuelve a Inicio y pulsa Conectar motor local; permite el acceso de r
 Write-Host "Mantén esta ventana abierta mientras uses NEXO."
 Write-Host ""
 Write-Host "Iniciando NEXO Engine en localhost:8000..." -ForegroundColor Cyan
-& uv run --python 3.12 jarvis serve --host 127.0.0.1 --port 8000
+& (Join-Path $PSScriptRoot "start-windows.ps1")
 if ($LASTEXITCODE -ne 0) { throw "El servidor NEXO se ha detenido con un error." }
