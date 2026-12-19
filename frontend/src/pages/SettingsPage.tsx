@@ -22,6 +22,10 @@ import { useAppStore, type ThemeMode } from '../lib/store';
 import { deviceTimeZone, listTimeZones, resolveTimeZone, utcOffsetLabel } from '../lib/timezone';
 import {
   checkHealth,
+  apiFetch,
+  disableNexoLocalApi,
+  isNexoHostedPage,
+  isNexoLocalApiEnabled,
   fetchSpeechHealth,
   fetchTtsHealth,
   getMemoryStats,
@@ -41,21 +45,28 @@ import { isAutoUpdateDisabled, setAutoUpdateDisabled } from '../components/Deskt
 const CLOUD_KEY_STATUS_CHANGED = 'openjarvis-cloud-key-status-changed';
 
 function OllamaModelList() {
-  const [models, setModels] = useState<Array<{ name: string; size: number }>>([]);
+  const [models, setModels] = useState<string[]>([]);
   useEffect(() => {
-    fetch('http://localhost:11434/api/tags')
-      .then(r => r.json())
-      .then(data => setModels((data.models || []).map((m: any) => ({ name: m.name, size: m.size }))))
-      .catch(() => setModels([]));
+    let cancelled = false;
+    apiFetch('/v1/models')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('No local model list');
+        const data = await response.json();
+        if (!cancelled) setModels((data.data || []).map((model: { id?: string }) => model.id).filter(Boolean));
+      })
+      .catch(() => {
+        if (!cancelled) setModels([]);
+      });
+    return () => { cancelled = true; };
   }, []);
-  if (models.length === 0) return <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>No models loaded</span>;
+  if (models.length === 0) return <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>Conecta NEXO Engine para ver los modelos locales.</span>;
   return (
     <div className="flex flex-wrap gap-1">
-      {models.map(m => (
-        <span key={m.name} className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px]"
+      {models.map((name) => (
+        <span key={name} className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px]"
           style={{ background: 'var(--color-bg-tertiary)', color: 'var(--color-text)' }}>
           <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--color-success)', display: 'inline-block' }} />
-          {m.name} ({(m.size / 1e9).toFixed(1)} GB)
+          {name}
         </span>
       ))}
     </div>
@@ -583,24 +594,49 @@ export function SettingsPage() {
                 }}
               />
             </SettingRow>
+            {isNexoHostedPage() && isNexoLocalApiEnabled() && (
+              <SettingRow label="Privacidad" description="Desconecta esta web del servicio local y borra la clave guardada en este navegador.">
+                <button
+                  onClick={() => {
+                    if (!window.confirm('¿Desconectar NEXO de este PC y borrar la clave local guardada en este navegador?')) return;
+                    disableNexoLocalApi();
+                    updateSettings({ apiUrl: '', apiKey: '' });
+                    window.location.reload();
+                  }}
+                  className="text-xs px-3 py-1.5 rounded-lg cursor-pointer"
+                  style={{ color: 'var(--color-error)', border: '1px solid var(--color-border)', background: 'var(--color-bg-secondary)' }}
+                >
+                  Desconectar este PC
+                </button>
+              </SettingRow>
+            )}
+            <a
+              href="https://github.com/lucalm241109-dot/OpenJarvis/blob/main/docs/nexo-local-runtime.md"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block px-1 text-xs underline"
+              style={{ color: 'var(--color-text-tertiary)' }}
+            >
+              Guía de instalación y conexión
+            </a>
           </Section>
 
           {/* Inference source */}
-          <Section title="Inference source">
-            <SettingRow label="Source" description="Where the app runs models. Applies after restart.">
+          <Section title="Motor de inferencia">
+            <SettingRow label="Origen" description="Dónde se ejecutan los modelos. Se aplica al reiniciar el motor.">
               <select
                 value={srcKind}
                 onChange={(e) => { setSrcKind(e.target.value as InferenceSource['kind']); setSrcMsg(''); }}
                 className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                 style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }}
               >
-                <option value="ollama">Bundled Ollama (default)</option>
-                <option value="custom">Custom OpenAI-compatible server</option>
+                <option value="ollama">Ollama local (predeterminado)</option>
+                <option value="custom">Servidor OpenAI compatible</option>
               </select>
             </SettingRow>
             {srcKind === 'custom' && (
               <>
-                <SettingRow label="Server URL" description="e.g. LM Studio: http://localhost:1234/v1">
+                <SettingRow label="Dirección del servidor" description="Por ejemplo, LM Studio: http://localhost:1234/v1">
                   <input type="text" value={customHost} onChange={(e) => { setCustomHost(e.target.value); setSrcMsg(''); }} placeholder="http://localhost:1234/v1"
                     className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                     style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }} />
@@ -621,7 +657,7 @@ export function SettingsPage() {
                     <option value="mlx">MLX</option>
                   </select>
                 </SettingRow>
-                <SettingRow label="API key (optional)" description="Only if your server requires one">
+                <SettingRow label="Clave API (opcional)" description="Solo si el servidor la requiere">
                   <input type="password" value={customKey} onChange={(e) => { setCustomKey(e.target.value); setSrcMsg(''); }} placeholder="leave blank if none"
                     className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                     style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }} />
@@ -632,14 +668,14 @@ export function SettingsPage() {
               <button onClick={saveSource}
                 className="text-sm px-3 py-1.5 rounded-lg outline-none cursor-pointer"
                 style={{ background: 'var(--color-accent, var(--color-bg-tertiary))', color: 'var(--color-text)', border: '1px solid var(--color-border)' }}>
-                Save inference source
+                Guardar origen del motor
               </button>
             </SettingRow>
           </Section>
 
           {/* Models */}
-          <Section title="Models">
-            <SettingRow label="Local models (Ollama)" description="Models available for local inference">
+          <Section title="Modelos">
+            <SettingRow label="Modelos locales (Ollama)" description="Modelos disponibles para el motor local">
               <OllamaModelList />
             </SettingRow>
             <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
@@ -806,8 +842,8 @@ export function SettingsPage() {
           </Section>
 
           {/* Speech */}
-          <Section title="Speech">
-            <SettingRow label="Speech-to-Text" description="Enable microphone input for voice dictation">
+          <Section title="Voz">
+            <SettingRow label="Reconocimiento de voz" description="Activa el micrófono para dictar mensajes en español">
               <button
                 onClick={() => { updateSettings({ speechEnabled: !settings.speechEnabled }); showSaved(); }}
                 className="relative w-11 h-6 rounded-full transition-colors cursor-pointer"
@@ -824,7 +860,7 @@ export function SettingsPage() {
                 />
               </button>
             </SettingRow>
-            <SettingRow label="Text-to-Speech" description="Show a read-aloud button on assistant replies">
+            <SettingRow label="Lectura en voz alta" description="Muestra un control para escuchar las respuestas">
               <button
                 onClick={() => { updateSettings({ voiceOutputEnabled: !settings.voiceOutputEnabled }); showSaved(); }}
                 className="relative w-11 h-6 rounded-full transition-colors cursor-pointer"
@@ -841,7 +877,7 @@ export function SettingsPage() {
                 />
               </button>
             </SettingRow>
-            <SettingRow label="Speak replies automatically" description="Read every assistant reply aloud as soon as it finishes">
+            <SettingRow label="Leer respuestas automáticamente" description="Reproduce cada respuesta cuando termine de generarse">
               <button
                 onClick={() => { updateSettings({ voiceAutoplay: !settings.voiceAutoplay }); showSaved(); }}
                 disabled={!settings.voiceOutputEnabled}
@@ -861,7 +897,7 @@ export function SettingsPage() {
                 />
               </button>
             </SettingRow>
-            <SettingRow label="Voice" description="Backend and voice used for spoken replies">
+            <SettingRow label="Voz de NEXO" description="Motor local y voz usados para leer las respuestas">
               <div className="flex items-center gap-2">
                 <span
                   className="w-2 h-2 rounded-full"
@@ -870,13 +906,13 @@ export function SettingsPage() {
                   }}
                 />
                 <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                  {ttsBackend === null ? 'Checking...'
+                  {ttsBackend === null ? 'Comprobando…'
                     : ttsBackend.available ? `${ttsBackend.backend}${ttsBackend.voice_id ? ` / ${ttsBackend.voice_id}` : ''}`
-                    : 'Not configured'}
+                    : 'No configurado'}
                 </span>
               </div>
             </SettingRow>
-            <SettingRow label="Backend status" description="Requires Whisper, Deepgram, or another speech backend">
+            <SettingRow label="Reconocimiento de voz" description="Estado de Faster-Whisper en el motor local">
               <div className="flex items-center gap-2">
                 <span
                   className="w-2 h-2 rounded-full"
@@ -887,16 +923,16 @@ export function SettingsPage() {
                   }}
                 />
                 <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                  {speechBackendAvailable === null ? 'Checking...'
+                  {speechBackendAvailable === null ? 'Comprobando…'
                     : speechBackendAvailable ? 'Available'
-                    : 'Not configured'}
+                    : 'No configurado'}
                 </span>
               </div>
             </SettingRow>
             {!speechBackendAvailable && speechBackendAvailable !== null && (
               <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
-                Set up a speech backend to use voice input.
-                See the <a href="https://open-jarvis.github.io/OpenJarvis/user-guide/tools/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>documentation</a> for details.
+                Configura el motor local para utilizar la entrada de voz.
+                Consulta la <a href="https://github.com/lucalm241109-dot/OpenJarvis/blob/main/docs/nexo-local-runtime.md" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>documentation</a> for details.
               </div>
             )}
           </Section>
